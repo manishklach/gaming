@@ -1,6 +1,6 @@
-# gaming
+# browser-arcade-lab
 
-`gaming` is a small collection of browser games built as lightweight, self-contained experiments.
+`browser-arcade-lab` is a collection of browser games built as lightweight, self-contained experiments.
 
 ## Included Games
 
@@ -11,7 +11,7 @@
 ## Repo Layout
 
 ```text
-gaming/
+browser-arcade-lab/
   games/
     mini-doom-game/
     one-tap-tower/
