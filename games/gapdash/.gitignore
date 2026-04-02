@@ -1,0 +1,5 @@
+screenshot-*.png
+playwright-output/
+node_modules/
+Thumbs.db
+.DS_Store

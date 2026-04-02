@@ -1,0 +1,6 @@
+output/
+node_modules/
+playwright-report/
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,100 @@
+Original prompt: go to C:\Users\ManishKL\Documents\Playground\doom-browser where a lot of improvements are needed to the game in navi, charatcers, firing etc
+
+- Initial review started on 2026-03-07.
+- Implemented deterministic test hooks in `game.js`: `window.render_game_to_text` and `window.advanceTime(ms)`.
+- Replaced timeout-based overlay messages with deterministic overlay timing.
+- Navigation improved: diagonal movement is normalized, arrow keys can now move/turn for better accessibility and Playwright coverage, and `F` toggles fullscreen.
+- Combat improved: enemies now fire dodgeable projectiles instead of invisible instant hits, muzzle flash feedback was added, and locked-door feedback is explicit.
+- Validation: ran the required Playwright client against `http://127.0.0.1:8000`, captured screenshots/state in `output/web-game`, and used a direct Playwright probe to confirm objective distance dropped from 11.4m to 5.87m during traversal.
+- Remaining gap: the automated traversal still spent most frames facing nearby walls on level 1, so the new projectile visuals were validated by code path and state hooks but not captured cleanly in-screen during the final screenshot.
+- Suggested next step: add a small title/start screen plus a scripted smoke-test route per level so combat encounters are easier to verify visually.
+
+- Deeper gameplay pass completed on 2026-03-07: added a briefing/start state, aim-reactive crosshair, hit markers, combo tracking, world-space tracers/impact particles, and stronger enemy silhouettes with on-screen health bars.
+- Added mission start flow on `Enter` or first canvas click; gameplay does not begin silently anymore.
+- Validation update: reran the Playwright client with a start action and captured fresh artifacts, then used a direct Playwright probe to capture `output/web-game/briefing.png` and `output/web-game/live-overhaul.png`.
+- Visual result: the live frame now shows a readable enemy sprite + health bar and the new HUD/briefing flow. The canned action payload still is not smart enough to reliably reach a firefight on every run.
+
+- 2026-03-08 gameplay expansion: replaced static level strings with generated arena specs to make encounters more open and less corridor-heavy.
+- Added synthetic WebAudio hooks for mission start, firing, pickups, doors, hits, deaths, and enemy attacks; audio is initialized on first user input.
+- Added camera shake, corpse states, and enemy idle bob/sway animation.
+- Validation update: reran the required Playwright client and captured `output/web-game/live-all-pass.png` via direct Playwright; the newer level 1 now shows a wider arena with both enemies visible in one live frame.
+- Remaining gap: automated tests still do not intentionally secure a kill, so corpse visuals and combo flow were verified by code path and manual inspection rather than a captured kill-state screenshot.
+
+- 2026-03-08 combat-depth pass: added enemy charge telegraphs before projectiles launch, weapon-specific `Q` alt fire, and `R` reload handling/animation with HUD state.
+- Added a heavier art pass to wall/floor shading and pickup icon overlays so resources read better at a distance.
+- Validation update: reran the required Playwright client and captured `output/web-game/live-combat-pass.png` with a direct probe; reload state is visible and the updated pickup/environment pass renders cleanly.
+- Remaining gap: the direct probe still did not sit in front of a charged enemy long enough to capture the telegraph ring in a screenshot, though the `pendingShot`/`chargeUntil` code path is now in the live loop.
+
+- 2026-03-08 weapon fidelity pass: switched to magazine + reserve ammo (`clip`/`ammoReserve`), wired reload completion to the timer, and updated HUD/text state accordingly.
+- Added boss spread-shot behavior, minimap threat rings for charging enemies, HUD threat count, and a more recognizable first-person weapon silhouette with an on-weapon mag bar.
+- Validation update: reran the required Playwright client and captured `output/web-game/weapon-fidelity-pass.png`; the pistol now reads like a weapon and the HUD shows `Mag`/`Reserve` correctly.
+- Remaining gap: the direct probes still did not capture a boss encounter or a fully-charged enemy telegraph in-frame, so those additions are verified by the live loop/state and not by a dedicated screenshot yet.
+
+- 2026-03-08 enemy art pass: reworked enemy rendering into clearer DOOM-inspired archetypes instead of the previous generic block-humanoid look.
+- Validation update: captured `output/web-game/doom-inspired-enemies.png`; silhouettes render correctly, but at the current gameplay distance the monsters are still small enough that the stronger shape language reads better in motion than in a static screenshot.
+- Suggested next step for enemy art specifically: enlarge enemy screen presence slightly and add per-type palette contrast/outlines so the DOOM-inspired silhouette lands harder at range.
+
+- 2026-03-08 readability tweak: increased on-screen enemy scale (with a larger boost for heavier classes) while leaving pickups/projectiles/world scale unchanged.
+- Validation update: captured `output/web-game/doom-enemies-larger.png`; enemy silhouettes are now visibly larger and easier to read at the same engagement distance.
+- 2026-03-08 weapon feel pass: reworked first-person weapon rendering with more readable silhouettes and weapon-specific animation states.
+- Added pistol slide motion, shotgun pump motion, and chaingun barrel-spin behavior; these are driven by new player state fields `weaponHeat` and `barrelSpin` in `game.js`.
+- Added screen-space muzzle flashes, smoke plumes, and casing ejection so firing has visible mechanical feedback instead of only tracers/hit effects.
+- Validation update: `node --check game.js` passes, reran the required Playwright client with `test-actions-live.json`, and captured a tighter firing validation with `test-actions-weapon-pass.json`.
+- Visual result: latest `output/web-game/shot-0.png` shows the newer pistol silhouette clearly, and the firing-timed capture preserves on-screen brass ejection feedback. Muzzle flash/smoke remain timing-sensitive in the final capture because the client only stores the last frame.
+- 2026-03-08 weapon + flow pass: made the long-gun viewmodels read more like rifle/shotgun silhouettes instead of centered placeholder blocks.
+- Reworked `drawWeaponViewLow` so shotgun and chaingun use longer side-profile shapes, while pistol remains a clearer sidearm silhouette.
+- Added level-card state to `loadLevel()` with `briefingTag`, `briefingTitle`, and `briefingHint`; advancing to the next level now drops into a welcome screen first instead of immediately going live.
+- Updated `composeMain()` so briefing mode shows a clean level card (`LEVEL 1`, `LEVEL 2`, etc.) and suppresses the objective arrow/minimap during the card.
+- Validation update: `node --check game.js` passes, captured `output/web-game/welcome-level-card.png` for the new welcome screen, and reran the live route to confirm gameplay still starts and progresses after the flow change (`output/web-game/weapon-rifle-pass.png`).
+- Remaining gap: automated captures still only show the pistol because the canned route does not pick up the shotgun/chaingun. The long-gun silhouettes are updated in code, but need a dedicated pickup route for visual proof.
+- 2026-03-08 automation route pass: raised the capture surface from 960x600 to 1280x720 by updating `index.html` and widening the responsive wrapper in `style.css`.
+- Replaced the old `test-actions-live.json` with a more staged route that clears the first wall, drops into the lower arena, and picks up the nearby medkit instead of idling against geometry near spawn.
+- Validation update: reran the required Playwright client against the final checked-in `test-actions-live.json`; latest state lands at player `(4.85, 12.54)` with the medkit collected and enemy objective distance reduced to `12.81m`.
+- Visual result: the final live frame is materially sharper because of the 1280x720 canvas, and the route now shows actual traversal progress rather than a near-spawn wall stare.
+- Remaining gap: the route is more believable but still not fully cinematic; the current Playwright client only offers coarse keyboard bursts, so fine mouse-look style camera motion is still limited.
+- Correction on the 2026-03-08 automation route pass: the 1280x720 capture change is stable, but the final checked-in `test-actions-live.json` route still does not land reliably in a strong combat framing.
+- Latest verification of the checked-in route ended at player `(1.22, 14.78)` with objective distance `16.83m`, so the route remains too brittle for a true cinematic/live showcase.
+- Root cause appears to be the coarse keyboard-only choreography in the Playwright client; route timing is still too sensitive for deterministic camera-facing stops.
+- Recommended next step: add a workspace-local route runner with explicit viewport control and richer input support (more keys and mouse-look), then rebuild the live route on top of that.
+- 2026-03-08 local route runner pass: added `tools/live_route_capture.mjs`, a workspace-local Playwright runner with explicit viewport control and closed-loop navigation.
+- Added `window.__route_debug()` in `game.js` so the local runner can read player position, map layout, objective, aim target, and pickups for pathfinding.
+- The local runner uses A* over the live map, short turn pulses, forward movement bursts, stuck recovery with strafing, and opportunistic firing when an enemy is in the aiming cone.
+- Validation update: `node --check game.js` and `node --check tools/live_route_capture.mjs` pass.
+- Validation update: ran `node tools/live_route_capture.mjs --url http://127.0.0.1:8000 --width 1600 --height 900` and captured `output/web-game/live-route-local.png` plus `output/web-game/live-route-local-state.json`.
+- Result: the new controller reached level 2 autonomously, ended with player health `62`, ammo reduced to `6`, and produced a real post-combat/post-transition state rather than a spawn-adjacent wall frame.
+- Remaining gap: the final image is materially more realistic than the old fixed route, but the stopping frame still favors route progress over cinematic composition; if needed, add a final framing policy before capture.
+- 2026-03-08 key-navigation pass: added in-game grid pathfinding for the objective system so key guidance follows traversable tiles instead of pointing through walls.
+- `findObjective()` now computes a path plus waypoint, `drawObjectiveArrow()` points at the next route waypoint, and the minimap renders the full route when the current objective is a key.
+- Objective text now includes route length (for example `KEY 9.3m | Route 9 tiles`) so the player gets a better sense of progress.
+- Level 2 was softened slightly with one extra medkit and one extra ammo pickup on the safer key approach side.
+- Validation update: reran `tools/live_route_capture.mjs`; latest capture on level 2 shows `KEY 9.3m | Route 9 tiles` and the minimap path is visible in-frame.
+- 2026-03-08 level 3 readability pass: level 3 briefing now explicitly says `Key first: head for the bottom-right corner, then open the lower door into the arena.`
+- Objective priority for level 3 now labels the first task as `KEY FIRST` until the key is collected, and the door objective becomes `LOWER DOOR` after key pickup.
+- Key markers were strengthened in both world-space and minimap rendering so the key reads more clearly at distance.
+- Exact level 3 key location remains the bottom-right corner of the map at roughly `(20.5, 13.5)` in world coordinates.
+- 2026-03-08 combat readability pass: widened center-mass hit registration with a new `acquireShotTarget()` helper so visually centered shots connect more reliably at normal combat distance.
+- Added immediate shot-state feedback via `lastShotAt` / `lastShotResult` with on-screen and HUD labels (`HIT`, `KILL`, `MISS`, `RELOAD`, `EMPTY`) and exposed `lastShotResult` in `render_game_to_text()`.
+- Slightly reduced early enemy health (`g` and `h`) and nudged pistol/shotgun damage scaling so level 1-2 fights stop feeling spongey.
+- Validation update: `node --check game.js` passes and the local route runner still completes into live gameplay, producing `output/web-game/live-route-local.png` and `output/web-game/live-route-local-state.json` after the combat changes.
+- Remaining gap: the standard local route run still ends in navigation framing rather than an active firefight, so the new hit/miss labels were validated through code path/state output and screenshot wiring, not a final combat screenshot.
+- 2026-03-08 UI resolution pass: raised the logical canvas size from 1280x720 to 1600x900 and added DPR-aware backing-store resizing in `game.js` so the canvas stays sharper on dense displays and in fullscreen.
+- Increased key canvas text sizes (objective banner, shot-state label, combo badge, and briefing card typography) and widened the outer layout target for the larger surface.
+- Updated CSS panel typography/spacing for the DOM HUD and overlay so status text reads cleaner against the sharper canvas.
+- Validation update: `node --check game.js` passes and a fresh local capture at `output/web-game/live-route-local-ui-pass.png` confirms the sharper top objective text, minimap, and briefing-scale typography changes are rendering in-browser.
+- 2026-03-08 occlusion fix: sprite detail overlays now clip to the same visible column spans as the depth-tested sprite body, so enemies/health bars no longer leak through walls and appear falsely shootable.
+- 2026-03-08 guidance pass: added an in-world objective beacon plus center-screen prompts for keys/doors, and upgraded minimap key emphasis so level objectives are easier to locate. Keys are still auto-collected by walking over them; doors still require pressing E when close.
+- 2026-03-08 guidance correction: removed the in-world floating objective beacon after it produced misleading wall/ceiling placement. Guidance now relies on the minimap route, objective arrow, and center-screen prompt only.
+- 2026-03-08 key pickup robustness pass: keys now collect from a larger radius (~1.15 tiles), show a Key acquired overlay, and pressing E near a key will collect it before attempting a door.
+- 2026-03-08 level 3 verification pass: added a ?level=N start override for direct debugging. Verified level 3 key pickup directly (keys: 1 in verifier state). Fixed objective ordering so after key pickup level 3 now targets LOWER DOOR before enemies.
+- 2026-03-08 level 3 door readability pass: boosted the active door marker on the minimap with a larger pulsing double-ring and DOOR HERE label so the lower door stands out from other icons.
+- 2026-03-08 door auto-open pass: when the active objective is a door and the player has a key, the door now opens automatically once the player reaches the marker radius. This removes the brittle E timing/alignment requirement for level 3.
+- 2026-03-08 consolidation pass: created a tracked `docs/media/` bundle for GitHub-facing screenshots/video instead of relying on local output-only artifacts.
+- Rewrote `README.md` to describe the current gameplay state, controls, debug URLs, automation hooks, level simplifications, and project intent.
+- Added `.gitignore` so transient capture output stays local while selected showcase media remains tracked under `docs/media/`.
+- Next handoff step: initialize/push `doom-browser` as its own git repo to `https://github.com/manishklach/mini-doom-game` rather than the unrelated parent repo remote.
+- 2026-03-09 level expansion pass: extended `LEVEL_SPECS` from 10 to 20 layouts with a second difficulty arc built around denser crossfire, more heavies, and multiple boss-class enemies in the later levels.
+- Replaced hard-coded 10-level assumptions with `TOTAL_LEVELS` so start URLs, HUD, briefing text, progression, and victory flow scale with the actual level count.
+- Updated `README.md` to describe the project as a 20-level progression loop.
+- Validation update: `node --check game.js` passes and the live HTTP server is serving the updated 20-level build. Browser smoke verification on the new upper arc was inconclusive because the Playwright route runner began hanging/timing out before completing the capture loop after this pass.
+- Suggested next pass: do a dedicated late-level balance pass on levels 15-20 after live playtest, especially ammo pressure and boss overlap density.
+- 2026-03-09 V2 packaging pass: refreshed the README for the 20-level build and added `RELEASE_NOTES_v0.2.0.md` so the repo/tag has explicit release documentation.

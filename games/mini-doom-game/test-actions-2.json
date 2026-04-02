@@ -1,0 +1,54 @@
+{
+  "steps": [
+    {
+      "frames": 40,
+      "buttons": [
+        "right"
+      ]
+    },
+    {
+      "frames": 6,
+      "buttons": []
+    },
+    {
+      "frames": 55,
+      "buttons": [
+        "up"
+      ]
+    },
+    {
+      "frames": 8,
+      "buttons": []
+    },
+    {
+      "frames": 10,
+      "buttons": [
+        "right"
+      ]
+    },
+    {
+      "frames": 4,
+      "buttons": []
+    },
+    {
+      "frames": 26,
+      "buttons": [
+        "up"
+      ]
+    },
+    {
+      "frames": 8,
+      "buttons": []
+    },
+    {
+      "frames": 4,
+      "buttons": [
+        "space"
+      ]
+    },
+    {
+      "frames": 36,
+      "buttons": []
+    }
+  ]
+}

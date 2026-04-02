@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "frames": 18,
+      "buttons": [
+        "KeyW"
+      ]
+    },
+    {
+      "frames": 6,
+      "buttons": []
+    },
+    {
+      "frames": 10,
+      "buttons": [
+        "ArrowRight"
+      ]
+    },
+    {
+      "frames": 4,
+      "buttons": []
+    },
+    {
+      "frames": 4,
+      "buttons": [
+        "Space"
+      ]
+    },
+    {
+      "frames": 12,
+      "buttons": []
+    },
+    {
+      "frames": 2,
+      "buttons": [
+        "KeyM"
+      ]
+    },
+    {
+      "frames": 6,
+      "buttons": []
+    }
+  ]
+}
